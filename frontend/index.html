@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Plagiarism Checker with Repository</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h3 {
+            color: #555;
+            margin-top: 20px;
+            margin-bottom: 15px;
+            font-size: 1em;
+        }
+
+        .section-divider {
+            border-top: 2px dashed #ddd;
+            margin: 25px 0;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin: 15px 0;
+        }
+
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: linear-gradient(135deg, #e8ebf2 0%, #b8cfe0 100%);
+        }
+
+        .upload-area.dragover {
+            border-color: #764ba2;
+            background: #f0f0f0;
+        }
+
+        .upload-area p {
+            color: #666;
+            margin: 10px 0;
+            font-size: 0.95em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        input[type="file"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.95em;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="file"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            justify-content: center;
+            min-width: 150px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+
+        .btn-secondary:hover {
+            background: #e8e8e8;
+            border-color: #667eea;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 0.85em;
+            min-width: 100px;
+        }
+
+        .document-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            background: #f9f9f9;
+        }
+
+        .document-item {
+            padding: 12px;
+            background: white;
+            border-left: 4px solid #667eea;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .document-item:hover {
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .document-info {
+            flex: 1;
+        }
+
+        .document-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .document-meta {
+            font-size: 0.85em;
+            color: #999;
+        }
+
+        .results-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-top: 30px;
+        }
+
+        .results-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        #results {
+            min-height: 100px;
+        }
+
+        .result-box {
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 5px solid;
+        }
+
+        .result-success {
+            background: #d4edda;
+            border-left-color: #28a745;
+            color: #155724;
+        }
+
+        .result-error {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+            color: #721c24;
+        }
+
+        .result-info {
+            background: #d1ecf1;
+            border-left-color: #17a2b8;
+            color: #0c5460;
+        }
+
+        .result-warning {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+            color: #856404;
+        }
+
+        .similarity-score {
+            font-size: 2em;
+            font-weight: bold;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            color: white;
+        }
+
+        .similarity-high {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        }
+
+        .similarity-medium {
+            background: linear-gradient(135deg, #ffa502 0%, #ffb938 100%);
+        }
+
+        .similarity-low {
+            background: linear-gradient(135deg, #28a745 0%, #34ce57 100%);
+        }
+
+        .matches-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .match-item {
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #f9f9f9;
+            border-left: 4px solid #667eea;
+        }
+
+        .match-item strong {
+            color: #333;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .match-item small {
+            color: #666;
+            display: block;
+            margin-bottom: 5px;
+            line-height: 1.5;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .tab-button {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            color: #666;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(0,0,0,0.1);
+            border-radius: 50%;
+            border-top-color: #667eea;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .scrollable {
+            overflow-x: auto;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .comparison-table th {
+            background: #f5f5f5;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .comparison-table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-high {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .badge-medium {
+            background: #ffa502;
+            color: white;
+        }
+
+        .badge-low {
+            background: #28a745;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🔍 Advanced Plagiarism Checker</h1>
+            <p>Compare documents with Rabin-Karp & KMP algorithms</p>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="main-grid">
+            <!-- Repository Management Card -->
+            <div class="card">
+                <h2>📂 Repository Management</h2>
+                
+                <h3>Add Documents to Repository</h3>
+                <div class="upload-area" id="repoUploadArea">
+                    <p>📁 Drag and drop files here</p>
+                    <p>or click to browse</p>
+                    <input type="file" id="repoFileInput" multiple accept=".txt,.pdf,.docx,.doc" 
+                           style="display: none;">
+                </div>
+                <button class="btn btn-primary" onclick="document.getElementById('repoFileInput').click()">
+                    📤 Select Files for Repository
+                </button>
+                <button class="btn btn-primary" onclick="uploadToRepository()">
+                    ✅ Upload Selected Files
+                </button>
+
+                <div class="section-divider"></div>
+
+                <h3>Repository Documents (
+                    <span id="repoCount">0</span>)
+                </h3>
+                <div id="repoList" class="document-list">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📄</div>
+                        <p>No documents in repository yet</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Check Document Card -->
+            <div class="card">
+                <h2>🔍 Check Against Repository</h2>
+                
+                <h3>Upload Document to Check</h3>
+                <div class="form-group">
+                    <label for="checkDocument">Select Document:</label>
+                    <input type="file" id="checkDocument" accept=".txt,.pdf,.docx,.doc">
+                </div>
+
+                <button class="btn btn-primary" onclick="checkAgainstRepository()">
+                    🔍 Check for Plagiarism
+                </button>
+
+                <div class="section-divider"></div>
+
+                <h3>Or Compare Two Texts</h3>
+                <div class="form-group">
+                    <label for="sourceText">Source Text:</label>
+                    <textarea id="sourceText" placeholder="Paste original text here..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="comparisonText">Comparison Text:</label>
+                    <textarea id="comparisonText" placeholder="Paste text to compare..."></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="compareText()">
+                        🔍 Compare Texts
+                    </button>
+                    <button class="btn btn-secondary" onclick="loadSampleData()">
+                        📝 Sample Data
+                    </button>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary btn-small" onclick="fillTestCase1()">
+                        Test High
+                    </button>
+                    <button class="btn btn-secondary btn-small" onclick="fillTestCase2()">
+                        Test Medium
+                    </button>
+                    <button class="btn btn-secondary btn-small" onclick="fillTestCase3()">
+                        Test Low
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section">
+            <h2>📊 Results</h2>
+            <div id="results">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📈</div>
+                    <p>Results will appear here after analysis</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL
+        const API_BASE = 'http://localhost:3000/api';
+
+        // =====================================================================
+        // UTILITY FUNCTIONS
+        // =====================================================================
+
+        function safeNumber(value, defaultValue = 0) {
+            if (value === null || value === undefined || isNaN(value)) {
+                return defaultValue;
+            }
+            return Number(value);
+        }
+
+        function safeToFixed(value, decimals = 1) {
+            const num = safeNumber(value, 0);
+            return num.toFixed(decimals);
+        }
+
+        function getSimilarityClass(similarity) {
+            if (similarity >= 70) return 'similarity-high';
+            if (similarity >= 40) return 'similarity-medium';
+            return 'similarity-low';
+        }
+
+        function showResults(content, type = 'info') {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = `<div class="result-box result-${type}">${content}</div>`;
+        }
+
+        // =====================================================================
+        // REPOSITORY MANAGEMENT
+        // =====================================================================
+
+        // Drag and drop for repository upload
+        const repoUploadArea = document.getElementById('repoUploadArea');
+        const repoFileInput = document.getElementById('repoFileInput');
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            repoUploadArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            repoUploadArea.addEventListener(eventName, () => {
+                repoUploadArea.classList.add('dragover');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            repoUploadArea.addEventListener(eventName, () => {
+                repoUploadArea.classList.remove('dragover');
+            });
+        });
+
+        repoUploadArea.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            repoFileInput.files = files;
+        });
+
+        repoUploadArea.addEventListener('click', () => {
+            repoFileInput.click();
+        });
+
+        /**
+         * Upload selected files to repository
+         */
+        async function uploadToRepository() {
+            const files = document.getElementById('repoFileInput').files;
+
+            if (files.length === 0) {
+                showResults('❌ Please select files to upload', 'error');
+                return;
+            }
+
+            showResults(`⏳ Uploading ${files.length} file(s)...`, 'info');
+
+            let successCount = 0;
+            let errorCount = 0;
+
+            for (let file of files) {
+                try {
+                    const formData = new FormData();
+                    formData.append('file', file);
+
+                    const response = await fetch(`${API_BASE}/repository/upload`, {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (response.ok) {
+                        successCount++;
+                    } else {
+                        errorCount++;
+                    }
+                } catch (error) {
+                    errorCount++;
+                    console.error('Upload error:', error);
+                }
+            }
+
+            showResults(
+                `✅ Upload complete: ${successCount} successful, ${errorCount} failed`,
+                successCount > 0 ? 'success' : 'error'
+            );
+
+            // Reload repository list
+            loadRepositoryList();
+
+            // Clear file input
+            document.getElementById('repoFileInput').value = '';
+        }
+
+        /**
+         * Load and display repository documents
+         */
+        async function loadRepositoryList() {
+            try {
+                const response = await fetch(`${API_BASE}/repository/documents`);
+                const documents = await response.json();
+
+                document.getElementById('repoCount').textContent = documents.length;
+
+                if (documents.length === 0) {
+                    document.getElementById('repoList').innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📄</div>
+                            <p>No documents in repository yet</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = '';
+                documents.forEach(doc => {
+                    const date = new Date(doc.uploadDate).toLocaleDateString();
+                    const wordCount = safeNumber(doc.wordCount, 0);
+                    
+                    html += `
+                        <div class="document-item">
+                            <div class="document-info">
+                                <div class="document-name">📄 ${doc.originalName}</div>
+                                <div class="document-meta">
+                                    Added: ${date} | Words: ${wordCount}
+                                </div>
+                            </div>
+                            <button class="btn btn-danger btn-small" onclick="deleteDocument('${doc.id}')">
+                                🗑️ Delete
+                            </button>
+                        </div>
+                    `;
+                });
+
+                document.getElementById('repoList').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading repository:', error);
+                showResults(`❌ Error loading repository: ${error.message}`, 'error');
+            }
+        }
+
+        /**
+         * Delete document from repository
+         */
+        async function deleteDocument(fileId) {
+            if (!confirm('Are you sure you want to delete this document?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/repository/documents/${fileId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showResults('✅ Document deleted successfully', 'success');
+                    loadRepositoryList();
+                } else {
+                    showResults('❌ Failed to delete document', 'error');
+                }
+            } catch (error) {
+                console.error('Delete error:', error);
+                showResults(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        // =====================================================================
+        // PLAGIARISM DETECTION
+        // =====================================================================
+
+        /**
+         * Check uploaded document against repository
+         */
+        async function checkAgainstRepository() {
+            const file = document.getElementById('checkDocument').files[0];
+
+            if (!file) {
+                showResults('❌ Please select a document to check', 'error');
+                return;
+            }
+
+            showResults('⏳ Analyzing document against repository...', 'info');
+
+            try {
+                const formData = new FormData();
+                formData.append('document', file);
+
+                const response = await fetch(`${API_BASE}/detect-plagiarism-batch`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                displayBatchResults(result);
+            } catch (error) {
+                console.error('Batch check error:', error);
+                showResults(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        /**
+         * Display batch comparison results
+         */
+        function displayBatchResults(result) {
+            try {
+                const similarity = safeNumber(result.overallSimilarity, 0);
+                const similarityClass = getSimilarityClass(similarity);
+                const matchCount = safeNumber(result.matchesFound, 0);
+                const repoSize = safeNumber(result.repositorySize, 0);
+                const status = result.status || 'Analysis Complete';
+
+                let html = `
+                    <div class="similarity-score ${similarityClass}">
+                        ${safeToFixed(similarity, 1)}% Similarity
+                        <br><small>${status}</small>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">${repoSize}</div>
+                            <div class="stat-label">Repository Docs</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${matchCount}</div>
+                            <div class="stat-label">Matches Found</div>
+                        </div>
+                    </div>
+                `;
+
+                if (result.topMatch) {
+                    const topSim = safeNumber(result.topMatch.similarityPercentage, 0);
+                    const topDoc = result.topMatch.sourceDocument || 'Unknown';
+                    html += `
+                        <div class="result-box result-warning">
+                            <strong>⚠️ Highest Match:</strong><br>
+                            ${topDoc} - ${safeToFixed(topSim, 1)}% similarity
+                        </div>
+                    `;
+                }
+
+                if (result.matches && result.matches.length > 0) {
+                    html += '<h3 style="margin-top: 30px; margin-bottom: 15px;">📊 All Matches (Ranked by Similarity):</h3>';
+                    html += '<div class="scrollable"><table class="comparison-table">';
+                    html += `
+                        <thead>
+                            <tr>
+                                <th>Document</th>
+                                <th>Similarity</th>
+                                <th>Algorithm Scores</th>
+                                <th>Matches</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    `;
+
+                    result.matches.forEach((match, index) => {
+                        const docName = match.sourceDocument || 'Unknown';
+                        const sim = safeNumber(match.similarityPercentage, 0);
+                        const badge = sim >= 70 ? 'badge-high' : (sim >= 40 ? 'badge-medium' : 'badge-low');
+                        const rkSim = safeToFixed(match.rabinKarpSimilarity, 1);
+                        const kmpSim = safeToFixed(match.kmpSimilarity, 1);
+                        const matchCnt = safeNumber(match.matchCount, 0);
+
+                        html += `
+                            <tr>
+                                <td><strong>${index + 1}. ${docName}</strong></td>
+                                <td>
+                                    <span class="badge ${badge}">
+                                        ${safeToFixed(sim, 1)}%
+                                    </span>
+                                </td>
+                                <td>
+                                    RK: ${rkSim}% | KMP: ${kmpSim}%
+                                </td>
+                                <td>${matchCnt}</td>
+                            </tr>
+                        `;
+                    });
+
+                    html += '</tbody></table></div>';
+                } else {
+                    html += '<p style="margin-top: 20px; color: #28a745;">✅ No significant matches found.</p>';
+                }
+
+                html += `<p style="margin-top: 20px; color: #666; font-size: 0.9em;">
+                    📝 Summary: ${result.summary || 'Analysis complete'}
+                </p>`;
+
+                showResults(html, 'success');
+            } catch (error) {
+                console.error('Error displaying batch results:', error);
+                showResults(`❌ Error displaying results: ${error.message}`, 'error');
+            }
+        }
+
+        /**
+         * Compare two texts directly
+         */
+        async function compareText() {
+            const sourceText = document.getElementById('sourceText').value.trim();
+            const comparisonText = document.getElementById('comparisonText').value.trim();
+
+            if (!sourceText || !comparisonText) {
+                showResults('❌ Please enter both texts for comparison', 'error');
+                return;
+            }
+
+            showResults('⏳ Comparing texts...', 'info');
+
+            try {
+                const response = await fetch(`${API_BASE}/detect-plagiarism`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        sourceText: sourceText,
+                        comparisonText: comparisonText
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                displayTextComparisonResults(result);
+            } catch (error) {
+                console.error('Text comparison error:', error);
+                showResults(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        /**
+         * Display text comparison results
+         */
+        function displayTextComparisonResults(result) {
+            try {
+                const similarity = safeNumber(result.similarityPercentage, 0);
+                const similarityClass = getSimilarityClass(similarity);
+                const status = result.status || 'Analysis Complete';
+                const matchCount = safeNumber(result.matchCount, 0);
+                const rkSim = safeToFixed(result.rabinKarpSimilarity, 1);
+                const kmpSim = safeToFixed(result.kmpSimilarity, 1);
+
+                let html = `
+                    <div class="similarity-score ${similarityClass}">
+                        ${safeToFixed(similarity, 1)}% Similarity
+                        <br><small>${status}</small>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">${matchCount}</div>
+                            <div class="stat-label">Matches Found</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${rkSim}%</div>
+                            <div class="stat-label">Rabin-Karp</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${kmpSim}%</div>
+                            <div class="stat-label">KMP Algorithm</div>
+                        </div>
+                    </div>
+                `;
+
+                if (result.matches && result.matches.length > 0) {
+                    html += '<h3 style="margin-top: 20px; margin-bottom: 15px;">🎯 Matched Segments:</h3>';
+                    html += '<div class="matches-list">';
+
+                    result.matches.slice(0, 10).forEach((match, index) => {
+                        const algorithm = match.algorithm || 'Unknown';
+                        const matchText = match.matchedText || 'Unknown match';
+                        const confidence = safeToFixed(match.confidenceScore, 1);
+                        const description = match.description || 'Match detected';
+
+                        html += `
+                            <div class="match-item">
+                                <strong>${index + 1}. ${algorithm} Match</strong>
+                                <small><strong>Text:</strong> "${matchText}"</small>
+                                <small><strong>Confidence:</strong> ${confidence}%</small>
+                                <small><strong>Details:</strong> ${description}</small>
+                            </div>
+                        `;
+                    });
+
+                    html += '</div>';
+                } else {
+                    html += '<p style="margin-top: 20px; color: #28a745;">✅ No specific matches detected.</p>';
+                }
+
+                html += `<p style="margin-top: 20px; color: #666; font-size: 0.9em;">
+                    📝 Summary: ${result.summary || 'Text comparison complete'}
+                </p>`;
+
+                showResults(html, 'success');
+            } catch (error) {
+                console.error('Error displaying text results:', error);
+                showResults(`❌ Error displaying results: ${error.message}`, 'error');
+            }
+        }
+
+        // =====================================================================
+        // SAMPLE DATA LOADERS
+        // =====================================================================
+
+        function loadSampleData() {
+            document.getElementById('sourceText').value =
+                "Machine learning algorithms are powerful tools used for data analysis and pattern recognition. These algorithms can process large datasets and identify complex relationships within the data.";
+
+            document.getElementById('comparisonText').value =
+                "Machine learning algorithms are powerful tools for analyzing data and recognizing patterns. Such algorithms can handle big datasets and find complex relationships in the data.";
+        }
+
+        function fillTestCase1() {
+            document.getElementById('sourceText').value =
+                "Artificial intelligence represents a paradigm shift in computational methodologies that has fundamentally transformed how we approach complex problem-solving tasks. Machine learning algorithms utilize sophisticated statistical techniques to enable computer systems to automatically improve their performance through iterative experience and data analysis.";
+
+            document.getElementById('comparisonText').value =
+                "Artificial intelligence represents a paradigm shift in computational methodologies that has fundamentally transformed how we approach complex problem-solving tasks. Machine learning algorithms utilize sophisticated statistical techniques to enable computer systems to automatically improve their performance through iterative experience and data analysis.";
+        }
+
+        function fillTestCase2() {
+            document.getElementById('sourceText').value =
+                "Climate change poses unprecedented challenges to global ecosystems and environmental sustainability. Rising atmospheric temperatures and shifting precipitation patterns are systematically disrupting traditional agricultural practices worldwide.";
+
+            document.getElementById('comparisonText').value =
+                "Global ecosystems face extraordinary threats from climate change effects. Increasing heat levels and changing rainfall patterns are systematically disrupting conventional farming methods across the globe.";
+        }
+
+        function fillTestCase3() {
+            document.getElementById('sourceText').value =
+                "Quantum computing utilizes quantum mechanical phenomena such as superposition and entanglement to process information in fundamentally different ways than classical systems.";
+
+            document.getElementById('comparisonText').value =
+                "Blockchain technology represents a distributed ledger system that maintains comprehensive transaction records across multiple network nodes without central authority.";
+        }
+
+        // =====================================================================
+        // INITIALIZATION
+        // =====================================================================
+
+        window.addEventListener('load', async () => {
+            try {
+                // Check API health
+                const response = await fetch(`${API_BASE}/health`);
+                if (response.ok) {
+                    console.log('✅ API is healthy');
+                    // Load initial repository list
+                    loadRepositoryList();
+                }
+            } catch (error) {
+                console.error('❌ API connection error:', error);
+                showResults('⚠️ Cannot connect to API server. Make sure backend is running on http://localhost:3000', 'error');
+            }
+        });
+
+        // Global error handler
+        window.onerror = function(message, source, lineno, colno, error) {
+            console.error('Global error:', message, 'at', source, lineno);
+            return true;
+        };
+    </script>
+</body>
+</html>
